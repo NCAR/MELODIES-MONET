@@ -302,9 +302,18 @@ def vert_interp(ds_model,df_obs,var_name_list):
     #While Pandas read_csv and float defaults to float64, which is used to read in the observations.
     #Let's upcast the matching model columns to float64 to ensure consistency with observations
     #during this pairing step, while keeping model data at float32 for other variables to save memory.
-    match_cols = ['latitude', 'longitude', 'pressure_model']
+    #We also now upcast the obs data to float64 too to catch all instances of potential mismatch.
+    match_cols = ['latitude', 'longitude', 'pressure_model','pressure_obs']
     for col in match_cols:
-        ds_model[col] = ds_model[col].astype('float64')
+        if col in ds_model:
+            ds_model[col] = ds_model[col].astype('float64')
+
+    #Don't change df_obs permanently.
+    df_obs = df_obs.copy()
+    match_cols_obs = ['latitude', 'longitude', 'pressure_obs']
+    for col in match_cols_obs:
+        if col in df_obs:
+            df_obs[col] = df_obs[col].astype('float64')
     
     ds_model['pressure_model_nan'] = ds_model['pressure_model'].copy()
     var_name_list.append('pressure_model_nan')
